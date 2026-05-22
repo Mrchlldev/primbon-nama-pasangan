@@ -339,7 +339,7 @@
 
   const db = getDatabase(app);
 
-  // FUNCTION
+  // FUNCTION GLOBAL
   window.cekKecocokan = async function () {
 
     const nama1 = document.getElementById('nama1').value.trim();
@@ -384,28 +384,22 @@
         }
       );
 
-      // TAMPILKAN RESULT
       document.getElementById('resultCard')
         .classList.remove('hidden');
 
-      document.getElementById('resultTitle')
-        .innerText =
+      document.getElementById('resultTitle').innerText =
         `${result.nama_anda} ❤️ ${result.nama_pasangan}`;
 
-      document.getElementById('positif')
-        .innerText =
+      document.getElementById('positif').innerText =
         result.sisi_positif;
 
-      document.getElementById('negatif')
-        .innerText =
+      document.getElementById('negatif').innerText =
         result.sisi_negatif;
 
-      document.getElementById('catatan')
-        .innerText =
+      document.getElementById('catatan').innerText =
         result.catatan;
 
-      document.getElementById('resultImage')
-        .src =
+      document.getElementById('resultImage').src =
         result.gambar;
 
       document.getElementById('resultCard')
@@ -428,6 +422,5 @@
   }
 
 </script>
-
 </body>
 </html>
