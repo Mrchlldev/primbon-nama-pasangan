@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+
+  <title>Dashboard Data Primbon</title>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Space+Grotesk:wght@300;400;500;700&display=swap" rel="stylesheet">
+
+  <!-- Tailwind -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    body {
+      font-family: 'Space Grotesk', sans-serif;
+      background: #ffe9c9;
+      overflow-x: hidden;
+    }
+
+    .title-font {
+      font-family: 'Archivo Black', sans-serif;
+    }
+
+    .neo-card {
+      background: white;
+      border: 4px solid black;
+      box-shadow: 8px 8px 0 black;
+    }
+
+    .neo-input {
+      border: 4px solid black;
+      box-shadow: 6px 6px 0 black;
+      outline: none;
+    }
+
+    .neo-btn {
+      border: 4px solid black;
+      box-shadow: 6px 6px 0 black;
+      transition: .2s ease;
+    }
+
+    .neo-btn:hover {
+      transform: translate(-2px,-2px);
+      box-shadow: 10px 10px 0 black;
+    }
+
+    .blur-lock {
+      filter: blur(18px);
+      pointer-events: none;
+      user-select: none;
+      transition: .4s ease;
+    }
+
+    .modal-bg {
+      background: rgba(0,0,0,.45);
+      backdrop-filter: blur(8px);
+      animation: fadeIn .3s ease;
+    }
+
+    .modal-box {
+      animation: popUp .35s ease;
+    }
+
+    @keyframes popUp {
+      from {
+        transform: scale(.8) translateY(20px);
+        opacity: 0;
+      }
+      to {
+        transform: scale(1) translateY(0);
+        opacity: 1;
+      }
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+      }
+      to {
+        opacity: 1;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- MODAL -->
+  <div
+    id="modal"
+    class="fixed inset-0 z-50 flex items-center justify-center modal-bg px-6"
+  >
+
+    <div class="neo-card modal-box bg-[#ffcf33] rounded-[30px] p-8 max-w-md w-full">
+
+      <div class="text-center">
+
+        <div class="text-6xl mb-4">
+          🔒
+        </div>
+
+        <h1 class="title-font text-3xl">
+          Admin Verification
+        </h1>
+
+        <p class="mt-4 font-medium">
+          Masukkan password admin untuk melihat data pengguna.
+        </p>
+
+      </div>
+
+      <input
+        type="password"
+        id="password"
+        placeholder="Password Admin"
+        class="neo-input mt-8 w-full rounded-2xl px-5 py-4 text-lg font-bold"
+      />
+
+      <button
+        onclick="verifyAdmin()"
+        class="neo-btn w-full mt-6 bg-black text-white rounded-2xl py-4 text-lg font-bold"
+      >
+        Masuk Dashboard
+      </button>
+
+      <p
+        id="errorText"
+        class="hidden mt-5 text-center font-bold text-red-600"
+      >
+        Password salah!
+      </p>
+
+    </div>
+
+  </div>
+
+  <!-- CONTENT -->
+  <div id="mainContent" class="blur-lock min-h-screen px-6 py-12">
+
+    <!-- HEADER -->
+    <section class="max-w-7xl mx-auto">
+
+      <div class="neo-card rounded-[35px] bg-[#ffcf33] p-8">
+
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-5">
+
+          <div>
+            <h1 class="title-font text-4xl md:text-6xl">
+              Dashboard Primbon 💘
+            </h1>
+
+            <p class="mt-4 text-lg font-medium">
+              Data realtime pengguna cek kecocokan nama pasangan.
+            </p>
+          </div>
+
+          <div class="neo-card bg-white px-6 py-4 rounded-2xl">
+            <h3 class="font-black text-lg">
+              Total Data
+            </h3>
+
+            <p
+              id="totalData"
+              class="title-font text-4xl"
+            >
+              0
+            </p>
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- DATA -->
+      <div
+        id="dataContainer"
+        class="grid md:grid-cols-2 xl:grid-cols-3 gap-6 mt-10"
+      ></div>
+
+    </section>
+
+  </div>
+
+  <!-- FIREBASE -->
+  <script type="module">
+
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-app.js";
+
+    import {
+      getDatabase,
+      ref,
+      onValue
+    } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAj9gTQ8zx7N43FQKYwXq4J9QnRf57QE9U",
+      authDomain: "mrcl-db.firebaseapp.com",
+      projectId: "mrcl-db",
+      storageBucket: "mrcl-db.firebasestorage.app",
+      messagingSenderId: "821447945530",
+      appId: "1:821447945530:web:7d77a5be8698d2f0493403",
+      databaseURL: "https://mrcl-db-default-rtdb.asia-southeast1.firebasedatabase.app"
+    };
+
+    const app = initializeApp(firebaseConfig);
+
+    const db = getDatabase(app);
+
+    const dataRef = ref(
+      db,
+      "primbom/kecocokan-nama-pasangan"
+    );
+
+    onValue(dataRef, (snapshot) => {
+
+      const data = snapshot.val();
+
+      const container =
+        document.getElementById('dataContainer');
+
+      container.innerHTML = "";
+
+      if (!data) {
+
+        container.innerHTML = `
+          <div class="neo-card bg-white rounded-[25px] p-8">
+            <h2 class="title-font text-3xl">
+              Belum Ada Data 😴
+            </h2>
+
+            <p class="mt-4 font-medium">
+              Data pengguna akan muncul disini secara realtime.
+            </p>
+          </div>
+        `;
+
+        document.getElementById('totalData')
+          .innerText = 0;
+
+        return;
+      }
+
+      const entries = Object.entries(data).reverse();
+
+      document.getElementById('totalData')
+        .innerText = entries.length;
+
+      entries.forEach(([key, item]) => {
+
+        const card = document.createElement('div');
+
+        card.className =
+          "neo-card bg-white rounded-[30px] p-6";
+
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-3">
+
+            <div class="bg-[#ffcf33] border-4 border-black px-4 py-2 rounded-full font-black">
+              💖 Data User
+            </div>
+
+            <div class="text-sm font-bold">
+              ${item.time || '-'}
+            </div>
+
+          </div>
+
+          <h2 class="title-font text-3xl mt-6">
+            ${item.nama1}
+          </h2>
+
+          <div class="text-4xl my-3">
+            ❤️
+          </div>
+
+          <h2 class="title-font text-3xl">
+            ${item.nama2}
+          </h2>
+
+          <div class="mt-6">
+
+            <h3 class="font-black text-lg mb-2">
+              Sisi Positif
+            </h3>
+
+            <p class="font-medium">
+              ${item.positif || '-'}
+            </p>
+
+          </div>
+
+          <div class="mt-6">
+
+            <h3 class="font-black text-lg mb-2">
+              Sisi Negatif
+            </h3>
+
+            <p class="font-medium whitespace-pre-line">
+              ${item.negatif || '-'}
+            </p>
+
+          </div>
+
+        `;
+
+        container.appendChild(card);
+
+      });
+
+    });
+
+    // PASSWORD ADMIN
+    window.verifyAdmin = function () {
+
+      const password =
+        document.getElementById('password').value;
+
+      const modal =
+        document.getElementById('modal');
+
+      const main =
+        document.getElementById('mainContent');
+
+      const error =
+        document.getElementById('errorText');
+
+      // GANTI PASSWORD DISINI
+      const ADMIN_PASSWORD = "mrcladmin";
+
+      if (password === ADMIN_PASSWORD) {
+
+        modal.style.opacity = "0";
+
+        modal.style.pointerEvents = "none";
+
+        setTimeout(() => {
+
+          modal.style.display = "none";
+
+        }, 400);
+
+        main.classList.remove('blur-lock');
+
+      } else {
+
+        error.classList.remove('hidden');
+
+        document.getElementById('password').classList.add(
+          'animate-pulse'
+        );
+
+        setTimeout(() => {
+
+          document.getElementById('password')
+            .classList.remove('animate-pulse');
+
+        }, 700);
+
+      }
+
+    }
+
+  </script>
+
+</body>
+</html>
