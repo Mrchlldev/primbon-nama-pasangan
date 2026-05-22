@@ -256,7 +256,7 @@
     </div>
   </section>
 
-  <script>
+  <!--<script>
     async function cekKecocokan() {
 
       const nama1 = document.getElementById('nama1').value.trim();
@@ -312,7 +312,122 @@
       button.disabled = false;
 
     }
-  </script>
+  </script>-->
+  <script type="module">
+
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-app.js";
+
+  import {
+    getDatabase,
+    ref,
+    push
+  } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-database.js";
+
+  // FIREBASE CONFIG
+  const firebaseConfig = {
+    apiKey: "AIzaSyAj9gTQ8zx7N43FQKYwXq4J9QnRf57QE9U",
+    authDomain: "mrcl-db.firebaseapp.com",
+    projectId: "mrcl-db",
+    storageBucket: "mrcl-db.firebasestorage.app",
+    messagingSenderId: "821447945530",
+    appId: "1:821447945530:web:7d77a5be8698d2f0493403",
+    databaseURL: "https://mrcl-db-default-rtdb.asia-southeast1.firebasedatabase.app"
+  };
+
+  // INIT FIREBASE
+  const app = initializeApp(firebaseConfig);
+
+  const db = getDatabase(app);
+
+  // FUNCTION
+  window.cekKecocokan = async function () {
+
+    const nama1 = document.getElementById('nama1').value.trim();
+
+    const nama2 = document.getElementById('nama2').value.trim();
+
+    if (!nama1 || !nama2) {
+
+      alert('Isi kedua nama terlebih dahulu!');
+
+      return;
+
+    }
+
+    const button = document.querySelector('button');
+
+    button.innerHTML = '⏳ Loading...';
+
+    button.disabled = true;
+
+    try {
+
+      const response = await fetch(
+        `https://api.mrchllanuu.eu.org/api/primbon/kecocokan-nama-pasangan?nama1=${encodeURIComponent(nama1)}&nama2=${encodeURIComponent(nama2)}`
+      );
+
+      const data = await response.json();
+
+      const result = data.result.result;
+
+      // SIMPAN KE FIREBASE
+      await push(
+        ref(db, "primbom/kecocokan-nama-pasangan"),
+        {
+          nama1: result.nama_anda,
+          nama2: result.nama_pasangan,
+          positif: result.sisi_positif,
+          negatif: result.sisi_negatif,
+          catatan: result.catatan,
+          gambar: result.gambar,
+          time: new Date().toLocaleString('id-ID')
+        }
+      );
+
+      // TAMPILKAN RESULT
+      document.getElementById('resultCard')
+        .classList.remove('hidden');
+
+      document.getElementById('resultTitle')
+        .innerText =
+        `${result.nama_anda} ❤️ ${result.nama_pasangan}`;
+
+      document.getElementById('positif')
+        .innerText =
+        result.sisi_positif;
+
+      document.getElementById('negatif')
+        .innerText =
+        result.sisi_negatif;
+
+      document.getElementById('catatan')
+        .innerText =
+        result.catatan;
+
+      document.getElementById('resultImage')
+        .src =
+        result.gambar;
+
+      document.getElementById('resultCard')
+        .scrollIntoView({
+          behavior: 'smooth'
+        });
+
+    } catch (error) {
+
+      console.log(error);
+
+      alert('Terjadi kesalahan saat mengambil data.');
+
+    }
+
+    button.innerHTML = '🔍 Cek Kecocokan';
+
+    button.disabled = false;
+
+  }
+
+</script>
 
 </body>
 </html>
